@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nutrición 42K</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #ffffff;
+      --bg-secondary: #f5f5f4;
+      --bg-tertiary: #f0efec;
+      --bg-info: #e6f1fb;
+      --bg-warning: #faeeda;
+      --text-primary: #1c1c1a;
+      --text-secondary: #6b6b67;
+      --text-info: #185fa5;
+      --text-warning: #854f0b;
+      --border: rgba(28,28,26,0.12);
+      --border-secondary: rgba(28,28,26,0.25);
+      --border-info: rgba(24,95,165,0.35);
+      --border-warning: rgba(133,79,11,0.35);
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1c1a;
+        --bg-secondary: #2a2a28;
+        --bg-tertiary: #232321;
+        --bg-info: #0c2540;
+        --bg-warning: #2d1f06;
+        --text-primary: #f0efec;
+        --text-secondary: #9a9994;
+        --text-info: #85b7eb;
+        --text-warning: #fac775;
+        --border: rgba(240,239,236,0.12);
+        --border-secondary: rgba(240,239,236,0.25);
+        --border-info: rgba(133,183,235,0.3);
+        --border-warning: rgba(250,199,117,0.3);
+      }
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    .container { max-width: 680px; margin: 0 auto; }
+
+    .header { margin-bottom: 1.5rem; }
+    .header h1 { font-size: 22px; font-weight: 500; color: var(--text-primary); margin-bottom: 4px; }
+    .header p { font-size: 13px; color: var(--text-secondary); }
+
+    .day-selector { display: flex; gap: 8px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .day-btn {
+      padding: 8px 14px; border-radius: var(--radius-md);
+      border: 0.5px solid var(--border-secondary);
+      background: var(--bg); color: var(--text-secondary);
+      font-size: 13px; cursor: pointer; transition: all 0.15s;
+      display: flex; align-items: center; gap: 6px;
+      font-family: var(--font);
+    }
+    .day-btn:hover { background: var(--bg-secondary); color: var(--text-primary); }
+    .day-btn.active { background: var(--bg-info); color: var(--text-info); border-color: transparent; font-weight: 500; }
+
+    .sub-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+
+    .meals-grid { display: flex; flex-direction: column; gap: 10px; }
+
+    .meal-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+    .meal-header { padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+    .meal-header-left { display: flex; align-items: center; gap: 10px; }
+    .meal-icon { width: 32px; height: 32px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 15px; }
+    .meal-title { font-size: 14px; font-weight: 500; color: var(--text-primary); }
+    .meal-time { font-size: 12px; color: var(--text-secondary); margin-top: 1px; }
+    .meal-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tag { font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 500; }
+    .tag-carb { background: #faeeda; color: #854f0b; }
+    .tag-prot { background: #e6f1fb; color: #185fa5; }
+    .tag-gras { background: #eaf3de; color: #3b6d11; }
+    .tag-lact { background: #fbeaf0; color: #993556; }
+    .tag-frut { background: #eeedfe; color: #534ab7; }
+    .tag-veg  { background: #e1f5ee; color: #0f6e56; }
+    .chevron { color: var(--text-secondary); font-size: 16px; transition: transform 0.2s; }
+    .chevron.open { transform: rotate(180deg); }
+
+    .meal-body { padding: 0 16px 16px; border-top: 0.5px solid var(--border); }
+    .section-label { font-size: 11px; font-weight: 500; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin: 12px 0 6px; }
+
+    .portions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px; }
+    .portion-item { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 8px 10px; }
+    .portion-name { font-size: 11px; color: var(--text-secondary); }
+    .portion-val { font-size: 13px; font-weight: 500; color: var(--text-primary); margin-top: 2px; }
+
+    .options-list { display: flex; flex-direction: column; gap: 6px; }
+    .option-item { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 10px 12px; display: flex; gap: 10px; align-items: flex-start; }
+    .option-num { font-size: 11px; font-weight: 500; color: var(--text-secondary); min-width: 18px; padding-top: 2px; }
+    .option-text { font-size: 13px; color: var(--text-primary); line-height: 1.5; }
+    .option-detail { font-size: 12px; color: var(--text-secondary); margin-top: 3px; line-height: 1.4; }
+
+    .alert-box {
+      background: var(--bg-warning); border: 0.5px solid var(--border-warning);
+      border-radius: var(--radius-md); padding: 10px 12px;
+      font-size: 13px; color: var(--text-warning);
+      margin-top: 12px; line-height: 1.5; display: flex; gap: 8px;
+    }
+    .note-box {
+      background: var(--bg-secondary);
+      border-left: 3px solid var(--border-info);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      padding: 10px 12px; font-size: 13px; color: var(--text-secondary);
+      margin-top: 10px; line-height: 1.5;
+    }
+    .supp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .supp-item { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 10px 12px; }
+    .supp-name { font-size: 12px; font-weight: 500; color: var(--text-primary); }
+    .supp-dose { font-size: 12px; color: var(--text-secondary); margin-top: 3px; line-height: 1.4; }
+
+    .special-banner {
+      background: var(--bg-info); border-radius: var(--radius-md);
+      padding: 12px 16px; margin-bottom: 10px;
+      font-size: 13px; color: var(--text-info); line-height: 1.6;
+      display: flex; gap: 8px; align-items: flex-start;
+    }
+    .omit-card {
+      background: var(--bg-secondary); border: 0.5px dashed var(--border-secondary);
+      border-radius: var(--radius-lg); padding: 12px 16px;
+      display: flex; align-items: center; gap: 10px;
+      color: var(--text-secondary); font-size: 13px;
+    }
+    .footer-note {
+      margin-top: 16px; padding: 12px 16px;
+      background: var(--bg-secondary); border-radius: var(--radius-md);
+      font-size: 12px; color: var(--text-secondary); line-height: 1.6;
+    }
+    .footer-note strong { color: var(--text-primary); font-weight: 500; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>Nutrición 42K</h1>
+    <p>Maratón Octubre 2026 · Nutricionista Cecilia Ewertz</p>
+  </div>
+  <div class="day-selector">
+    <button class="day-btn active" onclick="setDay('normal')" id="btn-normal">
+      <i class="ti ti-calendar"></i> Día normal / Pilates
+    </button>
+    <button class="day-btn" onclick="setDay('running-corto')" id="btn-running-corto">
+      <i class="ti ti-run"></i> Running corto
+    </button>
+    <button class="day-btn" onclick="setDay('running-largo')" id="btn-running-largo">
+      <i class="ti ti-trophy"></i> Running largo (&gt;12 km)
+    </button>
+  </div>
+  <div id="meals-container"></div>
+</div>
+
+<script>
+const DESAYUNO_OPTIONS = [
+  { text: '2 reb pan molde integral + 2 huevos revueltos + tomate + ¼ palta', detail: 'Prepara los huevos en 1 cdta aceite oliva. El tomate cuenta como verdura del desayuno.' },
+  { text: '2 reb pan molde integral + 3 láminas jamón pavo (60g) + ¼ palta + té/café', detail: 'Rápido y sin cocción. Agrega lechuga o tomate si tienes.' },
+  { text: '2 reb pan molde integral + 3 reb quesillo light (70g) + 2 lám jamón pavo + ¼ palta', detail: '3 reb quesillo = 1 porción proteína. Combinado con jamón pavo cubre la 1,5 porción del desayuno.' },
+  { text: '2 reb pan molde integral + pasta de pollo (100g pollo molido cocido + 1 cdta mayo light o palta)', detail: 'Ideal si tienes pollo del meal prep. Rinde varios días en el refrigerador.' },
+  { text: '2 reb pan molde integral + 2 huevos revueltos + espinaca o champiñones salteados + 1 cdta aceite oliva', detail: 'La versión con más verdura. Saltea primero la espinaca o champiñón, luego agrega los huevos.' },
+  { text: 'Ocasional: 1 yogurt Loncoleche proteico + 3 cdas granola (30g) + 1 cdta mant maní (8g)', detail: 'Sin pan. Equivale a 0,5 carbo + 1,5 proteína + grasa. Para días sin pan o que quieras variar.' },
+];
+
+const DESAYUNO_POST_OPTIONS = [
+  { text: '2 reb pan molde integral + 2 huevos revueltos + tomate + ¼ palta', detail: '' },
+  { text: '2 reb pan molde integral + 3 láminas jamón pavo (60g) + ¼ palta', detail: '' },
+  { text: '2 reb pan molde integral + 3 reb quesillo light (70g) + 2 lám jamón pavo + ¼ palta', detail: 'Quesillo + jamón pavo cubren la proteína del post-entrenamiento.' },
+  { text: '2 reb pan molde integral + pasta de pollo (100g molido cocido + mayo light o palta)', detail: '' },
+  { text: '2 reb pan molde integral + 2 huevos revueltos + espinaca/champiñón + aceite oliva', detail: '' },
+];
+
+const ALMUERZO_OPTIONS = [
+  { text: '¾ taza arroz integral o quínoa + 1 palma pollo cocido (100g) + ensalada variada + aceite oliva', detail: 'Varía las verduras: tomate, zanahoria, pepino, lechuga, brócoli.' },
+  { text: '¾ taza arroz integral + 1 lata atún al agua + verduras salteadas (brócoli, champiñón, pimentón)', detail: 'Rápido si tienes arroz hecho. El atún no necesita cocción.' },
+  { text: '¾ taza quínoa + 1 lata jurel al agua + verduras salteadas + aceite oliva', detail: 'El jurel es igual a ½ lata de atún en porciones. Rico en omega 3. Cuenta para las 2v/sem de pescado.' },
+  { text: '2 tortillas rapiditas + 5 cdas carne molida magra (110g) + verduras + ¼ palta', detail: 'Formato tacos. La carne molida cocina en 10 min y rinde para varios días.' },
+  { text: '1 papa mediana o ¾ taza camote + 1 palma pollo cocido (100g) + ensalada + ¼ palta', detail: 'Carbohidrato diferente al arroz. El camote asado en horno es fácil de preparar en cantidad.' },
+  { text: '2 tortillas rapiditas + 1 palma pollo desmenuzado (100g) + tomate + lechuga + ¼ palta', detail: 'Formato wrap. Ideal con pollo del meal prep.' },
+];
+
+const ALMUERZO_SHORT = [
+  { text: '¾ taza arroz integral o quínoa + 1 palma pollo (100g) + ensalada + aceite oliva', detail: '' },
+  { text: '¾ taza arroz integral + 1 lata atún al agua + verduras salteadas', detail: '' },
+  { text: '¾ taza quínoa + 1 lata jurel al agua + verduras salteadas + aceite oliva', detail: 'Cuenta para las 2v/sem de pescado recomendadas.' },
+  { text: '2 tortillas rapiditas + 5 cdas carne molida magra + verduras + ¼ palta', detail: '' },
+  { text: '1 papa mediana + 1 palma pollo (100g) + ensalada + ¼ palta', detail: '' },
+];
+
+const COLACION_PM_OPTIONS = [
+  { text: '1 yogurt Loncoleche proteico + 1 plátano', detail: '' },
+  { text: '1 barrita proteica Under Five o Easy Protein + 1 plátano', detail: 'Sin ninguna preparación. Fácil de llevar.' },
+  { text: '1 flan proteico Nestlé + 1 plátano', detail: 'Opción más dulce para la tarde.' },
+  { text: '1 yogurt Loncoleche proteico + 2 galletas de arroz con 1 cdta miel', detail: 'Ocasional. Las galletas de arroz equivalen a la fruta (0,5 carbo).' },
+  { text: '200ml leche proteica Loncoleche + 1 plátano', detail: 'Si prefieres tomar algo.' },
+];
+
+const CENA_OPTIONS = [
+  { text: '¾ taza arroz integral o quínoa + 100g pollo + verduras salteadas + aceite oliva', detail: '' },
+  { text: '2 reb pan integral + 2 huevos revueltos + tomate + 1 cdta aceite oliva', detail: 'Formato once. Rápido, sin mucho que cocinar.' },
+  { text: '2 reb pan integral + 4 láminas jamón pavo (80g) + tomate/lechuga + ¼ palta', detail: 'Once express. Sin cocción.' },
+  { text: '1 papa mediana o ¾ taza camote + 1 lata atún al agua + ensalada + aceite oliva', detail: '' },
+  { text: '2 tortillas rapiditas + pollo desmenuzado (100g) + tomate + ¼ palta', detail: 'Formato taco, liviano para la noche.' },
+  { text: 'Omelette 2 huevos grandes + espinaca/tomate/champiñón + 1 cdta aceite + 2 reb pan integral', detail: 'Cena completa y rápida. El pan suma el carbohidrato.' },
+];
+
+const days = {
+  normal: {
+    meals: [
+      {
+        id: 'des', icon: '🌅', title: 'Desayuno', time: '07:00',
+        tags: ['carb','prot','gras'],
+        portions: [
+          { name: 'Carbohidratos', val: '1 porción' },
+          { name: 'Proteínas', val: '1,5 porciones' },
+          { name: 'Grasas / ARL', val: '1 porción' },
+        ],
+        note: 'Incorporar ½ porción de verdura al desayuno al menos 3v/sem: tomate, espinaca, champiñón o semilla de linaza.',
+        options: DESAYUNO_OPTIONS
+      },
+      {
+        id: 'col-am', icon: '🍎', title: 'Colación AM', time: '10:30',
+        tags: ['lact','frut','gras'],
+        portions: [
+          { name: 'Lácteo proteico', val: '1 porción' },
+          { name: 'Frutas', val: '1 porción' },
+          { name: 'Grasas / ARL', val: '1 porción' },
+        ],
+        options: [
+          { text: '1 yogurt Loncoleche proteico + 1 plátano + 1 cdta mant maní (8g)', detail: 'El trío clásico. El plátano da energía rápida y la mant maní sacia.' },
+          { text: '1 yogurt Loncoleche proteico + 1 plátano + 1 cda frutos secos (8g, ~7 almendras)', detail: 'Versión con frutos secos. Misma equivalencia que la mant maní.' },
+          { text: '1 yogurt Loncoleche proteico + 2 cdas avena integral + 1 cdta mant maní (8g)', detail: 'Si no tienes fruta a mano. 2 cdas avena = 0,5 porción carbo = 1 fruta.' },
+          { text: '1 barrita proteica Under Five + 1 plátano', detail: 'Opción express, sin nada que preparar.' },
+          { text: '200ml leche proteica Loncoleche con café + 1 plátano con 1 cdta mant maní (8g)', detail: 'Si prefieres tomar algo en lugar de comer.' },
+          { text: '1 yogurt Loncoleche proteico + 1 plátano + 1 cda semillas de linaza o chía', detail: 'Semillas como grasa saludable. Aportan fibra y omega 3.' },
+        ]
+      },
+      {
+        id: 'alm', icon: '🍽️', title: 'Almuerzo', time: '13:30',
+        tags: ['carb','prot','veg','gras'],
+        portions: [
+          { name: 'Carbohidratos', val: '1 porción' },
+          { name: 'Proteínas', val: '2,5–3 porciones' },
+          { name: 'Vegetales', val: '2 porciones' },
+          { name: 'Grasas / ARL', val: '1–2 porciones' },
+        ],
+        note: '¾ taza = 100g cocido para arroz/quínoa. 1 palma de mano = 100g pollo/carne cocido = 2 porciones proteína.',
+        options: ALMUERZO_OPTIONS
+      },
+      {
+        id: 'col-pm', icon: '🥛', title: 'Colación PM', time: '16:30',
+        tags: ['lact','frut'],
+        portions: [
+          { name: 'Lácteo proteico', val: '1 porción' },
+          { name: 'Frutas', val: '1 porción' },
+        ],
+        options: COLACION_PM_OPTIONS
+      },
+      {
+        id: 'cena', icon: '🌙', title: 'Cena', time: '19:30–20:00',
+        tags: ['carb','prot','veg','gras'],
+        portions: [
+          { name: 'Carbohidratos', val: '1 porción' },
+          { name: 'Proteínas', val: '2 porciones' },
+          { name: 'Vegetales', val: '>1 porción' },
+          { name: 'Grasas / ARL', val: '1–2 porciones' },
+        ],
+        options: CENA_OPTIONS
+      },
+      {
+        id: 'supp', icon: '💊', title: 'Suplementación diaria', time: 'AM o PM',
+        tags: [], portions: [], isSupp: true,
+        supps: [{ name: 'Creatina monohidratada', dose: '1 scoop (5g) al día — AM o PM, con agua' }]
+      }
+    ]
+  },
+  'running-corto': {
+    subTabs: true,
+    meals: {
+      am: [
+        {
+          id: 'rc-pre', icon: '⚡', title: 'Colación AM — PRE-ENTRENAMIENTO', time: '~10:30 (45 min antes de correr)',
+          tags: ['lact','frut','gras'],
+          portions: [
+            { name: 'Lácteo proteico', val: '1 porción' },
+            { name: 'Frutas', val: '1 porción' },
+            { name: 'Grasas / ARL', val: '1 porción' },
+          ],
+          alert: 'Consúmela ~45 min antes de salir. Prioriza alimentos de fácil digestión.',
+          options: [
+            { text: '1 yogurt Loncoleche proteico + 1 plátano + 1 cdta mant maní (8g)', detail: 'El plátano es la fruta ideal pre-entrenamiento: digestión fácil y energía rápida.' },
+            { text: '1 yogurt Loncoleche proteico + 1 plátano + 1 cda frutos secos (8g)', detail: '' },
+            { text: '200ml leche proteica Loncoleche + 1 plátano + 1 cdta mant maní', detail: 'Versión líquida, más liviana si no tienes mucho apetito antes de correr.' },
+            { text: '1 barrita proteica Under Five + 1 plátano', detail: 'Opción express sin nada que preparar.' },
+            { text: '1 yogurt Loncoleche proteico + 2 cdas avena integral + 1 cdta mant maní', detail: 'Si no tienes plátano.' },
+          ]
+        },
+        {
+          id: 'rc-durante', icon: '🚰', title: 'Durante el entrenamiento', time: 'En carrera (8–10 km)',
+          tags: [], portions: [], isSupp: true,
+          supps: [
+            { name: 'Electrolitos Extra Life', dose: '½ sobre pre-entrenamiento en ~300–400ml agua' },
+            { name: 'Hidratación durante', dose: '400ml por hora en carrera' },
+          ]
+        },
+        {
+          id: 'rc-post', icon: '🌅', title: 'Desayuno — POST-ENTRENAMIENTO', time: '~60 min tras terminar',
+          tags: ['carb','prot','gras'],
+          portions: [
+            { name: 'Carbohidratos', val: '1 porción' },
+            { name: 'Proteínas', val: '1,5 porciones' },
+            { name: 'Grasas / ARL', val: '1 porción' },
+          ],
+          alert: 'Consumir dentro de la primera hora post entrenamiento para recuperación muscular.',
+          options: DESAYUNO_POST_OPTIONS
+        },
+        {
+          id: 'rc-alm', icon: '🍽️', title: 'Almuerzo', time: '13:30',
+          tags: ['carb','prot','veg','gras'],
+          portions: [
+            { name: 'Carbohidratos', val: '1 porción' },
+            { name: 'Proteínas', val: '2,5–3 porciones' },
+            { name: 'Vegetales', val: '2 porciones' },
+            { name: 'Grasas / ARL', val: '1–2 porciones' },
+          ],
+          options: ALMUERZO_SHORT
+        },
+        {
+          id: 'rc-col-pm', icon: '🥛', title: 'Colación PM', time: '16:30',
+          tags: ['lact','frut'],
+          portions: [{ name: 'Lácteo proteico', val: '1 porción' }, { name: 'Frutas', val: '1 porción' }],
+          options: COLACION_PM_OPTIONS
+        },
+        {
+          id: 'rc-cena', icon: '🌙', title: 'Cena', time: '19:30–20:00',
+          tags: ['carb','prot','veg','gras'],
+          portions: [
+            { name: 'Carbohidratos', val: '1 porción' },
+            { name: 'Proteínas', val: '2 porciones' },
+            { name: 'Vegetales', val: '>1 porción' },
+            { name: 'Grasas / ARL', val: '1–2 porciones' },
+          ],
+          options: CENA_OPTIONS
+        }
+      ],
+      pm: [
+        {
+          id: 'rcp-des', icon: '🌅', title: 'Desayuno', time: '07:00',
+          tags: ['carb','prot','gras'],
+          portions: [
+            { name: 'Carbohidratos', val: '1 porción' },
+            { name: 'Proteínas', val: '1,5 porciones' },
+            { name: 'Grasas / ARL', val: '1 porción' },
+          ],
+          options: DESAYUNO_OPTIONS
+        },
+        {
+          id: 'rcp-col-am', icon: '🍎', title: 'Colación AM', time: '10:30',
+          tags: ['lact','frut','gras'],
+          portions: [
+            { name: 'Lácteo proteico', val: '1 porción' },
+            { name: 'Frutas', val: '1 porción' },
+            { name: 'Grasas / ARL', val: '1 porción' },
+          ],
+          options: [
+            { text: '1 yogurt Loncoleche proteico + 1 plátano + 1 cdta mant maní (8g)', detail: '' },
+            { text: '1 yogurt Loncoleche proteico + 1 plátano + 1 cda frutos secos (8g)', detail: '' },
+            { text: '200ml leche proteica + 1 plátano + 1 cdta mant maní', detail: '' },
+            { text: '1 barrita Under Five + 1 plátano', detail: '' },
+          ]
+        },
+        {
+          id: 'rcp-alm', icon: '🍽️', title: 'Almuerzo', time: '13:30',
+          tags: ['carb','prot','veg','gras'],
+          portions: [
+            { name: 'Carbohidratos', val: '1 porción' },
+            { name: 'Proteínas', val: '2,5–3 porciones' },
+            { name: 'Vegetales', val: '2 porciones' },
+            { name: 'Grasas / ARL', val: '1–2 porciones' },
+          ],
+          options: ALMUERZO_SHORT
+        },
+        {
+          id: 'rcp-pre', icon: '⚡', title: 'Colación PM — PRE-ENTRENAMIENTO', time: '~16:30 (antes de correr)',
+          tags: ['frut','lact'],
+          portions: [
+            { name: 'Si entrenas después de las 16h', val: 'Toda la colación junta' },
+            { name: 'Si entrenas antes de las 16h', val: '1 fruta pre + 1 lácteo post' },
+          ],
+          alert: 'Si entrenas después de las 16h: consume yogurt + plátano juntos como pre.\nSi entrenas antes de las 16h: come solo el plátano antes, y el yogurt cuando vuelvas.',
+          options: [
+            { text: '(Después 16h) 1 yogurt Loncoleche proteico + 1 plátano', detail: 'Ambos juntos como pre-entrenamiento.' },
+            { text: '(Antes 16h) 1 plátano → luego post: 1 yogurt Loncoleche proteico', detail: 'Plátano antes de salir, yogurt al volver.' },
+            { text: '(Después 16h) 1 barrita Under Five + 1 plátano', detail: 'Versión express.' },
+            { text: '(Después 16h) 200ml leche proteica + 1 plátano', detail: '' },
+          ]
+        },
+        {
+          id: 'rcp-durante', icon: '🚰', title: 'Durante el entrenamiento', time: 'En carrera',
+          tags: [], portions: [], isSupp: true,
+          supps: [
+            { name: 'Electrolitos Extra Life', dose: '½ sobre pre-entrenamiento en ~300–400ml agua' },
+            { name: 'Hidratación durante', dose: '400ml por hora en carrera' },
+          ]
+        },
+        {
+          id: 'rcp-cena', icon: '🌙', title: 'Cena — POST-ENTRENAMIENTO', time: '19:30–20:00',
+          tags: ['carb','prot','veg','gras'],
+          portions: [
+            { name: 'Carbohidratos', val: '1 porción' },
+            { name: 'Proteínas', val: '2 porciones' },
+            { name: 'Vegetales', val: '>1 porción' },
+            { name: 'Grasas / ARL', val: '1–2 porciones' },
+          ],
+          alert: 'La cena es tu post-entrenamiento. Prioriza la proteína.',
+          options: CENA_OPTIONS
+        }
+      ]
+    }
+  },
+  'running-largo': {
+    banner: '1v/semana — distancias >12 km. Estructura especial: pre-entrenamiento liviano, geles + electrolitos durante, desayuno como recuperación post.',
+    meals: [
+      {
+        id: 'rl-cena-ant', icon: '🌙', title: 'Cena del día anterior', time: 'Noche previa (especialmente si >15 km)',
+        tags: ['carb','prot','veg','frut'],
+        portions: [
+          { name: 'Carbohidratos', val: '1 porción' },
+          { name: 'Proteínas', val: '2 porciones' },
+          { name: 'Vegetales', val: '>1 porción' },
+          { name: 'Frutas', val: '+ 1 porción extra (si >15 km)' },
+        ],
+        note: 'Agregar 1 fruta de postre si el largo es >15 km, para comenzar a cargar glucógeno la noche previa.',
+        options: [
+          { text: '¾ taza arroz integral + 100g pollo + verduras + 1 plátano de postre', detail: '' },
+          { text: '¾ taza quínoa + 1 lata jurel al agua + verduras salteadas + 1 plátano de postre', detail: 'El jurel suma para las 2v/sem de pescado recomendadas.' },
+          { text: '¾ taza pastas integrales + 5 cdas carne molida magra + verduras + 1 plátano', detail: '' },
+          { text: '2 tortillas rapiditas + pollo desmenuzado + verduras + ¼ palta + 1 plátano', detail: '' },
+        ]
+      },
+      {
+        id: 'rl-pre', icon: '⚡', title: 'PRE-ENTRENAMIENTO largo', time: '~60 min antes de salir',
+        tags: ['lact','frut','gras'],
+        portions: [
+          { name: 'Lácteo proteico', val: '1 porción' },
+          { name: 'Frutas', val: '2 porciones (1 plátano grande)' },
+          { name: 'Grasas / ARL', val: '1 porción' },
+          { name: 'Carbo extra (>20 km)', val: '+ 0,5 porción fácil digestión' },
+        ],
+        alert: 'Si el largo es >20 km: agregar 0,5 porción carbo de fácil digestión (1 reb pan molde blanco, 2 galletas de arroz, o ½ diente marraqueta).',
+        options: [
+          { text: '1 yogurt Loncoleche proteico + 1 plátano grande + 1 cdta mant maní (8g)', detail: 'La opción más recomendada. Plátano grande = 2 porciones fruta.' },
+          { text: '1 yogurt Loncoleche proteico + 2 compotas de fruta (pouch) + 1 cdta mant maní (8g)', detail: 'Si no tienes plátano. 2 compotas = 2 porciones fruta.' },
+          { text: '200ml leche proteica + 1 plátano grande + 1 cdta mant maní', detail: 'Versión más líquida, ideal si el estómago está sensible al madrugar.' },
+          { text: '(>20 km) 1 reb pan blanco + 1 cdta mant maní + 1 plátano + 1 yogurt Loncoleche proteico', detail: '' },
+          { text: '1 yogurt Loncoleche proteico + 1 plátano + 2 cdas avena + 1 cdta frutos secos', detail: '' },
+        ]
+      },
+      {
+        id: 'rl-hidrat', icon: '🚰', title: 'Hidratación pre-entrenamiento', time: '45 min antes',
+        tags: [], portions: [], isSupp: true,
+        supps: [{ name: 'Agua', dose: '350 ml en los 45 min previos' }]
+      },
+      {
+        id: 'rl-durante', icon: '🏃', title: 'DURANTE el largo', time: 'En carrera',
+        tags: [], portions: [], isSupp: true,
+        supps: [
+          { name: 'Geles de carbohidrato', dose: '1 gel cada 5 km o cada 35 min — preferir Blitz o High Five' },
+          { name: 'Electrolitos Extra Life', dose: '1 sobre cada 60 min en ~300–400ml agua' },
+          { name: 'Hidratación durante', dose: '400 ml por hora en carrera' },
+        ]
+      },
+      {
+        id: 'rl-post', icon: '🌅', title: 'Desayuno — POST-ENTRENAMIENTO', time: '~60 min tras terminar',
+        tags: ['carb','prot','gras'],
+        portions: [
+          { name: 'Carbohidratos', val: '1 porción' },
+          { name: 'Proteínas', val: '1,5 porciones' },
+          { name: 'Grasas / ARL', val: '1 porción' },
+        ],
+        alert: 'Prioritario para recuperación muscular. Consumir dentro de los 60 min posteriores al largo.',
+        options: DESAYUNO_POST_OPTIONS
+      },
+      { id: 'rl-omitir', icon: '⏭️', title: 'Colación AM — OMITIR', time: '10:30', tags: [], portions: [], isOmit: true },
+      {
+        id: 'rl-alm', icon: '🍽️', title: 'Almuerzo', time: '13:30',
+        tags: ['carb','prot','veg','gras'],
+        portions: [
+          { name: 'Carbohidratos', val: '1 porción' },
+          { name: 'Proteínas', val: '2,5–3 porciones' },
+          { name: 'Vegetales', val: '2 porciones' },
+          { name: 'Grasas / ARL', val: '1–2 porciones' },
+        ],
+        options: ALMUERZO_SHORT
+      },
+      {
+        id: 'rl-col-pm', icon: '🥛', title: 'Colación PM', time: '16:30',
+        tags: ['lact','frut'],
+        portions: [{ name: 'Lácteo proteico', val: '1 porción' }, { name: 'Frutas', val: '1 porción' }],
+        options: COLACION_PM_OPTIONS
+      },
+      {
+        id: 'rl-cena', icon: '🌙', title: 'Cena', time: '19:30–20:00',
+        tags: ['carb','prot','veg','gras'],
+        portions: [
+          { name: 'Carbohidratos', val: '1 porción' },
+          { name: 'Proteínas', val: '2 porciones' },
+          { name: 'Vegetales', val: '>1 porción' },
+          { name: 'Grasas / ARL', val: '1–2 porciones' },
+        ],
+        options: CENA_OPTIONS
+      },
+    ]
+  }
+};
+
+let currentDay = 'normal';
+let currentSub = 'am';
+let openCards = new Set(['des','alm']);
+
+function setDay(d) {
+  currentDay = d;
+  document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('btn-' + d).classList.add('active');
+  render();
+}
+function setSub(s) { currentSub = s; render(); }
+function toggleCard(id) {
+  if (openCards.has(id)) openCards.delete(id); else openCards.add(id);
+  render();
+}
+function tC(t) {
+  return {carb:'tag-carb',prot:'tag-prot',gras:'tag-gras',lact:'tag-lact',frut:'tag-frut',veg:'tag-veg'}[t]||'';
+}
+function tL(t) {
+  return {carb:'Carbohidratos',prot:'Proteínas',gras:'Grasas/ARL',lact:'Lácteo proteico',frut:'Frutas',veg:'Vegetales'}[t]||t;
+}
+function renderMeal(m) {
+  if (m.isOmit) return `<div class="omit-card"><i class="ti ti-circle-off"></i><span><strong>Colación AM</strong> — Omitir en día de running largo</span></div>`;
+  const open = openCards.has(m.id);
+  const hasBody = (m.portions&&m.portions.length)||(m.options&&m.options.length)||m.isSupp||m.note||m.alert;
+  return `<div class="meal-card">
+    <div class="meal-header" onclick="toggleCard('${m.id}')">
+      <div class="meal-header-left">
+        <div class="meal-icon">${m.icon}</div>
+        <div><div class="meal-title">${m.title}</div><div class="meal-time">${m.time}</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="meal-tags">${(m.tags||[]).map(t=>`<span class="tag ${tC(t)}">${tL(t)}</span>`).join('')}</div>
+        ${hasBody?`<i class="ti ti-chevron-down chevron${open?' open':''}"></i>`:''}
+      </div>
+    </div>
+    ${open&&hasBody?`<div class="meal-body">
+      ${m.alert?`<div class="alert-box"><i class="ti ti-alert-circle" style="flex-shrink:0;margin-top:1px"></i><span>${m.alert.replace(/\n/g,'<br>')}</span></div>`:''}
+      ${m.portions&&m.portions.length?`<div class="section-label">Porciones</div><div class="portions-grid">${m.portions.map(p=>`<div class="portion-item"><div class="portion-name">${p.name}</div><div class="portion-val">${p.val}</div></div>`).join('')}</div>`:''}
+      ${m.isSupp&&m.supps?`<div class="section-label">Detalle</div><div class="supp-grid">${m.supps.map(s=>`<div class="supp-item"><div class="supp-name">${s.name}</div><div class="supp-dose">${s.dose}</div></div>`).join('')}</div>`:''}
+      ${m.note?`<div class="note-box">${m.note}</div>`:''}
+      ${m.options&&m.options.length?`<div class="section-label">Tus opciones</div><div class="options-list">${m.options.map((o,i)=>`<div class="option-item"><div class="option-num">${i+1}</div><div><div class="option-text">${o.text}</div>${o.detail?`<div class="option-detail">${o.detail}</div>`:''}</div></div>`).join('')}</div>`:''}
+    </div>`:''}
+  </div>`;
+}
+function render() {
+  const c = document.getElementById('meals-container');
+  const day = days[currentDay];
+  let html = '';
+  if (day.banner) html += `<div class="special-banner"><i class="ti ti-info-circle" style="flex-shrink:0;margin-top:1px"></i><span>${day.banner}</span></div>`;
+  if (day.subTabs) {
+    html += `<div class="sub-tabs">
+      <button class="day-btn${currentSub==='am'?' active':''}" onclick="setSub('am')"><i class="ti ti-sun"></i> Entreno mañana</button>
+      <button class="day-btn${currentSub==='pm'?' active':''}" onclick="setSub('pm')"><i class="ti ti-moon"></i> Entreno tarde</button>
+    </div>`;
+    html += `<div class="meals-grid">${day.meals[currentSub].map(renderMeal).join('')}</div>`;
+  } else {
+    html += `<div class="meals-grid">${day.meals.map(renderMeal).join('')}</div>`;
+  }
+  html += `<div class="footer-note"><strong>Recuerda siempre:</strong><br>· Hidratación mínima 2L/día (200ml cada 2 hrs) · Creatina 5g diarios · Mínimo 2 huevos/día · Pescado 2v/semana · Sueño ~7hrs</div>`;
+  c.innerHTML = html;
+}
+render();
+</script>
+</body>
+</html>
