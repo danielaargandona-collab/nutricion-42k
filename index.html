@@ -96,9 +96,25 @@
     .section-label { font-size: 11px; font-weight: 500; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin: 12px 0 6px; }
 
     .portions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px; }
-    .portion-item { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 8px 10px; }
+    .portion-item { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 8px 10px; cursor: pointer; transition: background 0.1s; }
+    .portion-item:hover { background: var(--bg-tertiary); }
+    .portion-item.expanded { background: var(--bg-info); }
+    .portion-name-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
     .portion-name { font-size: 11px; color: var(--text-secondary); }
+    .portion-item.expanded .portion-name { color: var(--text-info); }
     .portion-val { font-size: 13px; font-weight: 500; color: var(--text-primary); margin-top: 2px; }
+    .portion-item.expanded .portion-val { color: var(--text-info); }
+    .portion-chevron { font-size: 13px; color: var(--text-secondary); transition: transform 0.2s; flex-shrink: 0; }
+    .portion-chevron.open { transform: rotate(180deg); }
+
+    .equiv-panels { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+    .equiv-panel { background: var(--bg); border: 0.5px solid var(--border-info); border-radius: var(--radius-md); padding: 10px 12px; width: 100%; }
+    .equiv-title { font-size: 11px; font-weight: 500; color: var(--text-info); text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 8px; }
+    .equiv-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px 16px; }
+    .equiv-row { padding: 6px 0; border-bottom: 0.5px solid var(--border); }
+    .equiv-row:nth-last-child(-n+2) { border-bottom: none; }
+    .equiv-food { display: block; color: var(--text-primary); font-size: 12px; line-height: 1.4; }
+    .equiv-amt { display: block; color: var(--text-secondary); font-size: 11px; margin-top: 2px; }
 
     .options-list { display: flex; flex-direction: column; gap: 6px; }
     .option-item { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 10px 12px; display: flex; gap: 10px; align-items: flex-start; }
@@ -165,38 +181,95 @@
 </div>
 
 <script>
+const EQUIV = {
+  carb: { title: 'Carbohidratos — 1 porción equivale a:', items: [
+    ['Arroz/Quínoa/CusCús cocido','3/4 taza (100g)'],['Arroz/Pastas Integral cocido','3/4 taza (110g)'],
+    ['Papa cocida','1 unid mediana (140g)'],['Papa/Camote cocido','1/2 taza (130g)'],
+    ['Choclo/Habas cocido','1 taza (130g)'],['Pan molde (blanco/integral)','2 reb (55g)'],
+    ['Pan pita','1,5 unid (55g)'],['Marraqueta/Hallulla/Ciabatta','1/2 unid (50g)'],
+    ['Tortilla taco mediana','1 unid grande (50g)'],['Tortilla taco rapiditas','2 pequeñas (50g)'],
+    ['Avena integral','4 cdas o 1/3 taza (35g)'],['Galletas de arroz','6 unid (40g)'],
+    ['Granola común','4 cdas (35g)'],['Legumbres (guiso)','1 taza sin líquido (200g)'],
+  ]},
+  prot: { title: 'Proteínas — 1 porción equivale a (~11g proteína):', items: [
+    ['Huevo','1 unid grande (55g)'],['Clara de huevo','3 unid (90g)'],
+    ['Pollo/Pavo cocido','1/2 palma (50g)'],['Jamón pavo/pollo','2 lám regulares (45g)'],
+    ['Jamón pierna','2 lám regulares (40g)'],['Carne baja en grasa cocida','1/2 palma (50g)'],
+    ['Carne molida magra (<7%)','2 cdas cocida (45g)'],['Quesillo light','3 reb (70g)'],
+    ['Atún o jurel en lata (agua)','1/2 lata (60g)'],['Reineta/pescado blanco','3/4 palma (65g)'],
+    ['Salmón/Atún fresco','1/2 palma (50g)'],['Tofu firme/Seitan','1/2 palma (45g)'],
+    ['Carne soya hidratada','1/2 taza (60g)'],['Yogurt proteico Loncoleche 18g','1/2 unid (75g)'],
+  ]},
+  gras: { title: 'Grasas y ARL — 1 porción equivale a (~5g grasa):', items: [
+    ['Aceite (oliva, palta, etc)','1 cdta (5ml)'],['Mantequilla','1 cdta (6g)'],
+    ['Mantequilla de maní/almendra','1 cdta (8g)'],['Palta','1/4 unid reg (30g)'],
+    ['Frutos secos','1 cda ~7 unid (8g)'],['Semillas (chía/linaza/zapallo)','1 cda (8g)'],
+    ['Coco rallado','1 cda (8g)'],['Aceituna con cuesco','6 unid (30g)'],
+    ['Queso fresco','1 reb delgada (15g)'],['Queso amarillo','1/2 lámina (8g)'],
+    ['Mayonesa light','1 cda ras (12g)'],['Mayonesa común','1 cdta (6g)'],
+    ['Crema de leche común','1 cda ras (12ml)'],['Ricotta','1 cda ras (15g)'],
+  ]},
+  lact: { title: 'Lácteo proteico — 1 porción equivale a:', items: [
+    ['Leche proteica (Loncoleche/Surlat)','1 taza (200ml)'],['Yogurt proteico Loncoleche/Soprole','1 unid (140g)'],
+    ['Yogurt proteico Colún (pouch)','1 unid'],['Flan proteico Nestlé','1 unid'],
+    ['Yogurt proteico Quillayes','130g (1/2 taza)'],['Quesillo light','1 envase (100g)'],
+    ['Barrita proteica Twentys','1 unid'],['Barrita proteica Easy Protein','1 unid'],
+    ['Granola proteica (Tika/UnderFive)','1/3 taza (26g) = 0,5 carbo + 0,5 prot'],
+  ]},
+  frut: { title: 'Frutas — 1 porción equivale a (~15g carbohidrato):', items: [
+    ['Plátano','1/2 unid grande o 1 peq (60g)'],['Manzana/Pera','1 unid pequeña (100g)'],
+    ['Kiwi/Tuna','2 unid (100g)'],['Mandarina','2 unid (120g)'],['Naranja/Pomelo','1 unid regular (120g)'],
+    ['Frutillas','~1,5 taza (200g)'],['Frambuesa/Arándano/Mora','1 taza (120g)'],
+    ['Durazno','1 unid (120g)'],['Pouch de fruta (compota)','1 unid (90g)'],
+    ['Piña','3/4 taza (120g)'],['Melón/Sandía','1 taza (200g)'],
+  ]},
+  veg: { title: 'Vegetales — 1 porción equivale a (~15g carbohidrato):', items: [
+    ['Brócoli cocido / Coliflor','1 taza (100g)'],['Zanahoria cruda','1 taza (50g)'],
+    ['Tomate','1 unid reg (120g)'],['Champiñón','1 taza (100g)'],['Pimentón','1/2 taza (60g)'],
+    ['Cebolla','1 taza (70g)'],['Betarraga/Berenjena','1/2 taza (100g)'],
+    ['Porotos verdes cocido','1/2 taza (70g)'],['Sopa de verdura','3/4 taza (150ml)'],
+    ['Acelga','1 taza (50g)'],['Libre consumo','espinaca, lechuga, apio, pepino, rúcula'],
+  ]},
+};
+
+function equivPanel(key) {
+  const e = EQUIV[key];
+  if (!e) return '';
+  return `<div class="equiv-panel"><div class="equiv-title">${e.title}</div><div class="equiv-list">${e.items.map(([f,a]) => `<div class="equiv-row"><span class="equiv-food">${f}</span><span class="equiv-amt">${a}</span></div>`).join('')}</div></div>`;
+}
+
 const DESAYUNO_OPTIONS = [
-  { text: '2 reb pan molde integral + 2 huevos revueltos + tomate + ¼ palta', detail: 'Prepara los huevos en 1 cdta aceite oliva. El tomate cuenta como verdura del desayuno.' },
-  { text: '2 reb pan molde integral + 3 láminas jamón pavo (60g) + ¼ palta + té/café', detail: 'Rápido y sin cocción. Agrega lechuga o tomate si tienes.' },
-  { text: '2 reb pan molde integral + 3 reb quesillo light (70g) + 2 lám jamón pavo + ¼ palta', detail: '3 reb quesillo = 1 porción proteína. Combinado con jamón pavo cubre la 1,5 porción del desayuno.' },
-  { text: '2 reb pan molde integral + pasta de pollo (100g pollo molido cocido + 1 cdta mayo light o palta)', detail: 'Ideal si tienes pollo del meal prep. Rinde varios días en el refrigerador.' },
+  { text: '2 reb pan molde integral + 2 huevos revueltos + tomate + ¼ palta', detail: '2 huevos = 2 porciones (levemente sobre 1,5, dentro de margen del plan) + tomate como verdura del desayuno.' },
+  { text: '2 reb pan molde integral + 1,5-2 lám jamón pavo (40g) + ¼ palta + té/café', detail: 'Equivalencia textual del plan original para 1,5 porción de proteína en el desayuno.' },
+  { text: '2 reb pan molde integral + 3 reb quesillo light (70g) + 1 huevo + ¼ palta', detail: '3 reb quesillo (1 porción) + 1 huevo (1 porción) = 2 porciones de proteína, dentro de margen.' },
+  { text: '2 reb pan molde integral + pasta de pollo (75g pollo molido cocido + 1 cdta mayo light o palta)', detail: '75g pollo cocido ≈ 1,5 porción proteína (1/2 palma = 50g = 1 porción).' },
   { text: '2 reb pan molde integral + 2 huevos revueltos + espinaca o champiñones salteados + 1 cdta aceite oliva', detail: 'La versión con más verdura. Saltea primero la espinaca o champiñón, luego agrega los huevos.' },
-  { text: 'Ocasional: 1 yogurt Loncoleche proteico + 3 cdas granola (30g) + 1 cdta mant maní (8g)', detail: 'Sin pan. Equivale a 0,5 carbo + 1,5 proteína + grasa. Para días sin pan o que quieras variar.' },
+  { text: 'Ocasional: 1 yogurt Loncoleche proteico + 3 cdas granola (30g) + 1 cdta mant maní (8g)', detail: 'Sin pan. Equivale a 0,5 carbo + 1,5 proteína + grasa — cuadra exacto con el desayuno.' },
 ];
 
 const DESAYUNO_POST_OPTIONS = [
   { text: '2 reb pan molde integral + 2 huevos revueltos + tomate + ¼ palta', detail: '' },
-  { text: '2 reb pan molde integral + 3 láminas jamón pavo (60g) + ¼ palta', detail: '' },
-  { text: '2 reb pan molde integral + 3 reb quesillo light (70g) + 2 lám jamón pavo + ¼ palta', detail: 'Quesillo + jamón pavo cubren la proteína del post-entrenamiento.' },
-  { text: '2 reb pan molde integral + pasta de pollo (100g molido cocido + mayo light o palta)', detail: '' },
+  { text: '2 reb pan molde integral + 1,5-2 lám jamón pavo (40g) + ¼ palta', detail: 'Equivalencia textual del plan original para 1,5 porción.' },
+  { text: '2 reb pan molde integral + 3 reb quesillo light (70g) + 1 huevo + ¼ palta', detail: '3 reb quesillo + 1 huevo = 2 porciones proteína.' },
+  { text: '2 reb pan molde integral + pasta de pollo (75g molido cocido + mayo light o palta)', detail: '75g pollo ≈ 1,5 porción.' },
   { text: '2 reb pan molde integral + 2 huevos revueltos + espinaca/champiñón + aceite oliva', detail: '' },
 ];
 
 const ALMUERZO_OPTIONS = [
-  { text: '¾ taza arroz integral o quínoa + 1 palma pollo cocido (100g) + ensalada variada + aceite oliva', detail: 'Varía las verduras: tomate, zanahoria, pepino, lechuga, brócoli.' },
-  { text: '¾ taza arroz integral + 1 lata atún al agua + verduras salteadas (brócoli, champiñón, pimentón)', detail: 'Rápido si tienes arroz hecho. El atún no necesita cocción.' },
-  { text: '¾ taza quínoa + 1 lata jurel al agua + verduras salteadas + aceite oliva', detail: 'El jurel es igual a ½ lata de atún en porciones. Rico en omega 3. Cuenta para las 2v/sem de pescado.' },
-  { text: '2 tortillas rapiditas + 5 cdas carne molida magra (110g) + verduras + ¼ palta', detail: 'Formato tacos. La carne molida cocina en 10 min y rinde para varios días.' },
-  { text: '1 papa mediana o ¾ taza camote + 1 palma pollo cocido (100g) + ensalada + ¼ palta', detail: 'Carbohidrato diferente al arroz. El camote asado en horno es fácil de preparar en cantidad.' },
-  { text: '2 tortillas rapiditas + 1 palma pollo desmenuzado (100g) + tomate + lechuga + ¼ palta', detail: 'Formato wrap. Ideal con pollo del meal prep.' },
+  { text: '¾ taza arroz integral o quínoa + 1,5 palma pollo cocido (150g) + ensalada variada + aceite oliva', detail: '150g pollo = 3 porciones proteína (1/2 palma=50g=1 porción). Cubre el máximo del rango.' },
+  { text: '¾ taza arroz integral + 1 lata atún al agua (120g) + 1 huevo + verduras salteadas', detail: '1 lata atún = 2 porciones + 1 huevo = 1 porción → 3 porciones totales.' },
+  { text: '¾ taza quínoa + 1 lata jurel al agua + 1 huevo duro + verduras salteadas + aceite oliva', detail: 'Igual lógica que el atún: 1 lata jurel (2 porc) + 1 huevo (1 porc) = 3 porciones. Cuenta para las 2v/sem de pescado.' },
+  { text: '2 tortillas rapiditas + 6 cdas carne molida magra (135g) + verduras + ¼ palta', detail: '6 cdas (135g) = 3 porciones proteína (2 cdas=45g=1 porción).' },
+  { text: '1 papa mediana o ¾ taza camote + 1,5 palma pollo cocido (150g) + ensalada + ¼ palta', detail: '150g pollo = 3 porciones. Carbohidrato diferente al arroz.' },
+  { text: '2 tortillas rapiditas + 1 palma + 1/2 palma pollo desmenuzado (150g) + tomate + lechuga + ¼ palta', detail: '150g pollo desmenuzado = 3 porciones. Formato wrap con pollo del meal prep.' },
 ];
 
 const ALMUERZO_SHORT = [
-  { text: '¾ taza arroz integral o quínoa + 1 palma pollo (100g) + ensalada + aceite oliva', detail: '' },
-  { text: '¾ taza arroz integral + 1 lata atún al agua + verduras salteadas', detail: '' },
-  { text: '¾ taza quínoa + 1 lata jurel al agua + verduras salteadas + aceite oliva', detail: 'Cuenta para las 2v/sem de pescado recomendadas.' },
-  { text: '2 tortillas rapiditas + 5 cdas carne molida magra + verduras + ¼ palta', detail: '' },
-  { text: '1 papa mediana + 1 palma pollo (100g) + ensalada + ¼ palta', detail: '' },
+  { text: '¾ taza arroz integral o quínoa + 1,5 palma pollo (150g) + ensalada + aceite oliva', detail: '150g = 3 porciones proteína.' },
+  { text: '¾ taza arroz integral + 1 lata atún (120g) + 1 huevo + verduras salteadas', detail: '1 lata (2 porc) + 1 huevo (1 porc) = 3 porciones.' },
+  { text: '¾ taza quínoa + 1 lata jurel + 1 huevo duro + verduras salteadas + aceite oliva', detail: 'Cuenta para las 2v/sem de pescado. 3 porciones proteína.' },
+  { text: '2 tortillas rapiditas + 6 cdas carne molida magra (135g) + verduras + ¼ palta', detail: '135g = 3 porciones proteína.' },
+  { text: '1 papa mediana + 1,5 palma pollo (150g) + ensalada + ¼ palta', detail: '150g = 3 porciones.' },
 ];
 
 const COLACION_PM_OPTIONS = [
@@ -208,12 +281,12 @@ const COLACION_PM_OPTIONS = [
 ];
 
 const CENA_OPTIONS = [
-  { text: '¾ taza arroz integral o quínoa + 100g pollo + verduras salteadas + aceite oliva', detail: '' },
-  { text: '2 reb pan integral + 2 huevos revueltos + tomate + 1 cdta aceite oliva', detail: 'Formato once. Rápido, sin mucho que cocinar.' },
-  { text: '2 reb pan integral + 4 láminas jamón pavo (80g) + tomate/lechuga + ¼ palta', detail: 'Once express. Sin cocción.' },
-  { text: '1 papa mediana o ¾ taza camote + 1 lata atún al agua + ensalada + aceite oliva', detail: '' },
-  { text: '2 tortillas rapiditas + pollo desmenuzado (100g) + tomate + ¼ palta', detail: 'Formato taco, liviano para la noche.' },
-  { text: 'Omelette 2 huevos grandes + espinaca/tomate/champiñón + 1 cdta aceite + 2 reb pan integral', detail: 'Cena completa y rápida. El pan suma el carbohidrato.' },
+  { text: '¾ taza arroz integral o quínoa + 1 palma pollo (100g) + verduras salteadas + aceite oliva', detail: '100g pollo = 2 porciones proteína exactas.' },
+  { text: '2 reb pan integral + 2 huevos revueltos + tomate + 1 cdta aceite oliva', detail: '2 huevos = 2 porciones proteína exactas. Formato once.' },
+  { text: '2 reb pan integral + 4 láminas jamón pavo (90g) + tomate/lechuga + ¼ palta', detail: '4 láminas (90g) = 2 porciones proteína exactas (2 lám=45g=1 porción).' },
+  { text: '1 papa mediana o ¾ taza camote + 1 lata atún al agua (120g) + ensalada + aceite oliva', detail: '1 lata atún = 2 porciones proteína exactas.' },
+  { text: '2 tortillas rapiditas + 1 palma pollo desmenuzado (100g) + tomate + ¼ palta', detail: '100g pollo = 2 porciones exactas. Formato taco, liviano para la noche.' },
+  { text: '2 reb pan molde integral + 2 huevos grandes con espinaca/tomate/champiñón + 1 cdta aceite', detail: '2 huevos = 2 porciones exactas. El pan suma el carbohidrato.' },
 ];
 
 const days = {
@@ -223,9 +296,9 @@ const days = {
         id: 'des', icon: '🌅', title: 'Desayuno', time: '07:00',
         tags: ['carb','prot','gras'],
         portions: [
-          { name: 'Carbohidratos', val: '1 porción' },
-          { name: 'Proteínas', val: '1,5 porciones' },
-          { name: 'Grasas / ARL', val: '1 porción' },
+          { name: 'Carbohidratos', val: '1 porción', key: 'carb' },
+          { name: 'Proteínas', val: '1,5 porciones', key: 'prot' },
+          { name: 'Grasas / ARL', val: '1 porción', key: 'gras' },
         ],
         note: 'Incorporar ½ porción de verdura al desayuno al menos 3v/sem: tomate, espinaca, champiñón o semilla de linaza.',
         options: DESAYUNO_OPTIONS
@@ -234,12 +307,12 @@ const days = {
         id: 'col-am', icon: '🍎', title: 'Colación AM', time: '10:30',
         tags: ['lact','frut','gras'],
         portions: [
-          { name: 'Lácteo proteico', val: '1 porción' },
-          { name: 'Frutas', val: '1 porción' },
-          { name: 'Grasas / ARL', val: '1 porción' },
+          { name: 'Lácteo proteico', val: '1 porción', key: 'lact' },
+          { name: 'Frutas', val: '1 porción', key: 'frut' },
+          { name: 'Grasas / ARL', val: '1 porción', key: 'gras' },
         ],
         options: [
-          { text: '1 yogurt Loncoleche proteico + 1 plátano + 1 cdta mant maní (8g)', detail: 'El trío clásico. El plátano da energía rápida y la mant maní sacia.' },
+          { text: '1 yogurt Loncoleche proteico + 1 plátano + 1 cdta mant maní (8g)', detail: 'El trío clásico, exacto en porciones.' },
           { text: '1 yogurt Loncoleche proteico + 1 plátano + 1 cda frutos secos (8g, ~7 almendras)', detail: 'Versión con frutos secos. Misma equivalencia que la mant maní.' },
           { text: '1 yogurt Loncoleche proteico + 2 cdas avena integral + 1 cdta mant maní (8g)', detail: 'Si no tienes fruta a mano. 2 cdas avena = 0,5 porción carbo = 1 fruta.' },
           { text: '1 barrita proteica Under Five + 1 plátano', detail: 'Opción express, sin nada que preparar.' },
@@ -251,10 +324,10 @@ const days = {
         id: 'alm', icon: '🍽️', title: 'Almuerzo', time: '13:30',
         tags: ['carb','prot','veg','gras'],
         portions: [
-          { name: 'Carbohidratos', val: '1 porción' },
-          { name: 'Proteínas', val: '2,5–3 porciones' },
-          { name: 'Vegetales', val: '2 porciones' },
-          { name: 'Grasas / ARL', val: '1–2 porciones' },
+          { name: 'Carbohidratos', val: '1 porción', key: 'carb' },
+          { name: 'Proteínas', val: '2,5–3 porciones', key: 'prot' },
+          { name: 'Vegetales', val: '2 porciones', key: 'veg' },
+          { name: 'Grasas / ARL', val: '1–2 porciones', key: 'gras' },
         ],
         note: '¾ taza = 100g cocido para arroz/quínoa. 1 palma de mano = 100g pollo/carne cocido = 2 porciones proteína.',
         options: ALMUERZO_OPTIONS
@@ -263,8 +336,8 @@ const days = {
         id: 'col-pm', icon: '🥛', title: 'Colación PM', time: '16:30',
         tags: ['lact','frut'],
         portions: [
-          { name: 'Lácteo proteico', val: '1 porción' },
-          { name: 'Frutas', val: '1 porción' },
+          { name: 'Lácteo proteico', val: '1 porción', key: 'lact' },
+          { name: 'Frutas', val: '1 porción', key: 'frut' },
         ],
         options: COLACION_PM_OPTIONS
       },
@@ -272,10 +345,10 @@ const days = {
         id: 'cena', icon: '🌙', title: 'Cena', time: '19:30–20:00',
         tags: ['carb','prot','veg','gras'],
         portions: [
-          { name: 'Carbohidratos', val: '1 porción' },
-          { name: 'Proteínas', val: '2 porciones' },
-          { name: 'Vegetales', val: '>1 porción' },
-          { name: 'Grasas / ARL', val: '1–2 porciones' },
+          { name: 'Carbohidratos', val: '1 porción', key: 'carb' },
+          { name: 'Proteínas', val: '2 porciones', key: 'prot' },
+          { name: 'Vegetales', val: '>1 porción', key: 'veg' },
+          { name: 'Grasas / ARL', val: '1–2 porciones', key: 'gras' },
         ],
         options: CENA_OPTIONS
       },
@@ -294,9 +367,9 @@ const days = {
           id: 'rc-pre', icon: '⚡', title: 'Colación AM — PRE-ENTRENAMIENTO', time: '~10:30 (45 min antes de correr)',
           tags: ['lact','frut','gras'],
           portions: [
-            { name: 'Lácteo proteico', val: '1 porción' },
-            { name: 'Frutas', val: '1 porción' },
-            { name: 'Grasas / ARL', val: '1 porción' },
+            { name: 'Lácteo proteico', val: '1 porción', key: 'lact' },
+            { name: 'Frutas', val: '1 porción', key: 'frut' },
+            { name: 'Grasas / ARL', val: '1 porción', key: 'gras' },
           ],
           alert: 'Consúmela ~45 min antes de salir. Prioriza alimentos de fácil digestión.',
           options: [
@@ -319,9 +392,9 @@ const days = {
           id: 'rc-post', icon: '🌅', title: 'Desayuno — POST-ENTRENAMIENTO', time: '~60 min tras terminar',
           tags: ['carb','prot','gras'],
           portions: [
-            { name: 'Carbohidratos', val: '1 porción' },
-            { name: 'Proteínas', val: '1,5 porciones' },
-            { name: 'Grasas / ARL', val: '1 porción' },
+            { name: 'Carbohidratos', val: '1 porción', key: 'carb' },
+            { name: 'Proteínas', val: '1,5 porciones', key: 'prot' },
+            { name: 'Grasas / ARL', val: '1 porción', key: 'gras' },
           ],
           alert: 'Consumir dentro de la primera hora post entrenamiento para recuperación muscular.',
           options: DESAYUNO_POST_OPTIONS
@@ -330,27 +403,27 @@ const days = {
           id: 'rc-alm', icon: '🍽️', title: 'Almuerzo', time: '13:30',
           tags: ['carb','prot','veg','gras'],
           portions: [
-            { name: 'Carbohidratos', val: '1 porción' },
-            { name: 'Proteínas', val: '2,5–3 porciones' },
-            { name: 'Vegetales', val: '2 porciones' },
-            { name: 'Grasas / ARL', val: '1–2 porciones' },
+            { name: 'Carbohidratos', val: '1 porción', key: 'carb' },
+            { name: 'Proteínas', val: '2,5–3 porciones', key: 'prot' },
+            { name: 'Vegetales', val: '2 porciones', key: 'veg' },
+            { name: 'Grasas / ARL', val: '1–2 porciones', key: 'gras' },
           ],
           options: ALMUERZO_SHORT
         },
         {
           id: 'rc-col-pm', icon: '🥛', title: 'Colación PM', time: '16:30',
           tags: ['lact','frut'],
-          portions: [{ name: 'Lácteo proteico', val: '1 porción' }, { name: 'Frutas', val: '1 porción' }],
+          portions: [{ name: 'Lácteo proteico', val: '1 porción', key: 'lact' }, { name: 'Frutas', val: '1 porción', key: 'frut' }],
           options: COLACION_PM_OPTIONS
         },
         {
           id: 'rc-cena', icon: '🌙', title: 'Cena', time: '19:30–20:00',
           tags: ['carb','prot','veg','gras'],
           portions: [
-            { name: 'Carbohidratos', val: '1 porción' },
-            { name: 'Proteínas', val: '2 porciones' },
-            { name: 'Vegetales', val: '>1 porción' },
-            { name: 'Grasas / ARL', val: '1–2 porciones' },
+            { name: 'Carbohidratos', val: '1 porción', key: 'carb' },
+            { name: 'Proteínas', val: '2 porciones', key: 'prot' },
+            { name: 'Vegetales', val: '>1 porción', key: 'veg' },
+            { name: 'Grasas / ARL', val: '1–2 porciones', key: 'gras' },
           ],
           options: CENA_OPTIONS
         }
@@ -360,9 +433,9 @@ const days = {
           id: 'rcp-des', icon: '🌅', title: 'Desayuno', time: '07:00',
           tags: ['carb','prot','gras'],
           portions: [
-            { name: 'Carbohidratos', val: '1 porción' },
-            { name: 'Proteínas', val: '1,5 porciones' },
-            { name: 'Grasas / ARL', val: '1 porción' },
+            { name: 'Carbohidratos', val: '1 porción', key: 'carb' },
+            { name: 'Proteínas', val: '1,5 porciones', key: 'prot' },
+            { name: 'Grasas / ARL', val: '1 porción', key: 'gras' },
           ],
           options: DESAYUNO_OPTIONS
         },
@@ -370,9 +443,9 @@ const days = {
           id: 'rcp-col-am', icon: '🍎', title: 'Colación AM', time: '10:30',
           tags: ['lact','frut','gras'],
           portions: [
-            { name: 'Lácteo proteico', val: '1 porción' },
-            { name: 'Frutas', val: '1 porción' },
-            { name: 'Grasas / ARL', val: '1 porción' },
+            { name: 'Lácteo proteico', val: '1 porción', key: 'lact' },
+            { name: 'Frutas', val: '1 porción', key: 'frut' },
+            { name: 'Grasas / ARL', val: '1 porción', key: 'gras' },
           ],
           options: [
             { text: '1 yogurt Loncoleche proteico + 1 plátano + 1 cdta mant maní (8g)', detail: '' },
@@ -385,10 +458,10 @@ const days = {
           id: 'rcp-alm', icon: '🍽️', title: 'Almuerzo', time: '13:30',
           tags: ['carb','prot','veg','gras'],
           portions: [
-            { name: 'Carbohidratos', val: '1 porción' },
-            { name: 'Proteínas', val: '2,5–3 porciones' },
-            { name: 'Vegetales', val: '2 porciones' },
-            { name: 'Grasas / ARL', val: '1–2 porciones' },
+            { name: 'Carbohidratos', val: '1 porción', key: 'carb' },
+            { name: 'Proteínas', val: '2,5–3 porciones', key: 'prot' },
+            { name: 'Vegetales', val: '2 porciones', key: 'veg' },
+            { name: 'Grasas / ARL', val: '1–2 porciones', key: 'gras' },
           ],
           options: ALMUERZO_SHORT
         },
@@ -419,10 +492,10 @@ const days = {
           id: 'rcp-cena', icon: '🌙', title: 'Cena — POST-ENTRENAMIENTO', time: '19:30–20:00',
           tags: ['carb','prot','veg','gras'],
           portions: [
-            { name: 'Carbohidratos', val: '1 porción' },
-            { name: 'Proteínas', val: '2 porciones' },
-            { name: 'Vegetales', val: '>1 porción' },
-            { name: 'Grasas / ARL', val: '1–2 porciones' },
+            { name: 'Carbohidratos', val: '1 porción', key: 'carb' },
+            { name: 'Proteínas', val: '2 porciones', key: 'prot' },
+            { name: 'Vegetales', val: '>1 porción', key: 'veg' },
+            { name: 'Grasas / ARL', val: '1–2 porciones', key: 'gras' },
           ],
           alert: 'La cena es tu post-entrenamiento. Prioriza la proteína.',
           options: CENA_OPTIONS
@@ -437,27 +510,27 @@ const days = {
         id: 'rl-cena-ant', icon: '🌙', title: 'Cena del día anterior', time: 'Noche previa (especialmente si >15 km)',
         tags: ['carb','prot','veg','frut'],
         portions: [
-          { name: 'Carbohidratos', val: '1 porción' },
-          { name: 'Proteínas', val: '2 porciones' },
-          { name: 'Vegetales', val: '>1 porción' },
-          { name: 'Frutas', val: '+ 1 porción extra (si >15 km)' },
+          { name: 'Carbohidratos', val: '1 porción', key: 'carb' },
+          { name: 'Proteínas', val: '2 porciones', key: 'prot' },
+          { name: 'Vegetales', val: '>1 porción', key: 'veg' },
+          { name: 'Frutas', val: '+1 porción extra (si >15 km)', key: 'frut' },
         ],
         note: 'Agregar 1 fruta de postre si el largo es >15 km, para comenzar a cargar glucógeno la noche previa.',
         options: [
-          { text: '¾ taza arroz integral + 100g pollo + verduras + 1 plátano de postre', detail: '' },
-          { text: '¾ taza quínoa + 1 lata jurel al agua + verduras salteadas + 1 plátano de postre', detail: 'El jurel suma para las 2v/sem de pescado recomendadas.' },
-          { text: '¾ taza pastas integrales + 5 cdas carne molida magra + verduras + 1 plátano', detail: '' },
-          { text: '2 tortillas rapiditas + pollo desmenuzado + verduras + ¼ palta + 1 plátano', detail: '' },
+          { text: '¾ taza arroz integral + 100g pollo (2 porc proteína) + verduras + 1 plátano de postre', detail: '' },
+          { text: '¾ taza quínoa + 1 lata jurel al agua (2 porc) + verduras salteadas + 1 plátano de postre', detail: 'El jurel suma para las 2v/sem de pescado recomendadas.' },
+          { text: '¾ taza pastas integrales + 4 cdas carne molida magra (90g, 2 porc) + verduras + 1 plátano', detail: '' },
+          { text: '2 tortillas rapiditas + 100g pollo desmenuzado (2 porc) + verduras + ¼ palta + 1 plátano', detail: '' },
         ]
       },
       {
         id: 'rl-pre', icon: '⚡', title: 'PRE-ENTRENAMIENTO largo', time: '~60 min antes de salir',
         tags: ['lact','frut','gras'],
         portions: [
-          { name: 'Lácteo proteico', val: '1 porción' },
-          { name: 'Frutas', val: '2 porciones (1 plátano grande)' },
-          { name: 'Grasas / ARL', val: '1 porción' },
-          { name: 'Carbo extra (>20 km)', val: '+ 0,5 porción fácil digestión' },
+          { name: 'Lácteo proteico', val: '1 porción', key: 'lact' },
+          { name: 'Frutas', val: '2 porciones (1 plátano grande)', key: 'frut' },
+          { name: 'Grasas / ARL', val: '1 porción', key: 'gras' },
+          { name: 'Carbo extra (>20 km)', val: '+ 0,5 porción fácil digestión', key: 'carb' },
         ],
         alert: 'Si el largo es >20 km: agregar 0,5 porción carbo de fácil digestión (1 reb pan molde blanco, 2 galletas de arroz, o ½ diente marraqueta).',
         options: [
@@ -486,9 +559,9 @@ const days = {
         id: 'rl-post', icon: '🌅', title: 'Desayuno — POST-ENTRENAMIENTO', time: '~60 min tras terminar',
         tags: ['carb','prot','gras'],
         portions: [
-          { name: 'Carbohidratos', val: '1 porción' },
-          { name: 'Proteínas', val: '1,5 porciones' },
-          { name: 'Grasas / ARL', val: '1 porción' },
+          { name: 'Carbohidratos', val: '1 porción', key: 'carb' },
+          { name: 'Proteínas', val: '1,5 porciones', key: 'prot' },
+          { name: 'Grasas / ARL', val: '1 porción', key: 'gras' },
         ],
         alert: 'Prioritario para recuperación muscular. Consumir dentro de los 60 min posteriores al largo.',
         options: DESAYUNO_POST_OPTIONS
@@ -498,27 +571,27 @@ const days = {
         id: 'rl-alm', icon: '🍽️', title: 'Almuerzo', time: '13:30',
         tags: ['carb','prot','veg','gras'],
         portions: [
-          { name: 'Carbohidratos', val: '1 porción' },
-          { name: 'Proteínas', val: '2,5–3 porciones' },
-          { name: 'Vegetales', val: '2 porciones' },
-          { name: 'Grasas / ARL', val: '1–2 porciones' },
+          { name: 'Carbohidratos', val: '1 porción', key: 'carb' },
+          { name: 'Proteínas', val: '2,5–3 porciones', key: 'prot' },
+          { name: 'Vegetales', val: '2 porciones', key: 'veg' },
+          { name: 'Grasas / ARL', val: '1–2 porciones', key: 'gras' },
         ],
         options: ALMUERZO_SHORT
       },
       {
         id: 'rl-col-pm', icon: '🥛', title: 'Colación PM', time: '16:30',
         tags: ['lact','frut'],
-        portions: [{ name: 'Lácteo proteico', val: '1 porción' }, { name: 'Frutas', val: '1 porción' }],
+        portions: [{ name: 'Lácteo proteico', val: '1 porción', key: 'lact' }, { name: 'Frutas', val: '1 porción', key: 'frut' }],
         options: COLACION_PM_OPTIONS
       },
       {
         id: 'rl-cena', icon: '🌙', title: 'Cena', time: '19:30–20:00',
         tags: ['carb','prot','veg','gras'],
         portions: [
-          { name: 'Carbohidratos', val: '1 porción' },
-          { name: 'Proteínas', val: '2 porciones' },
-          { name: 'Vegetales', val: '>1 porción' },
-          { name: 'Grasas / ARL', val: '1–2 porciones' },
+          { name: 'Carbohidratos', val: '1 porción', key: 'carb' },
+          { name: 'Proteínas', val: '2 porciones', key: 'prot' },
+          { name: 'Vegetales', val: '>1 porción', key: 'veg' },
+          { name: 'Grasas / ARL', val: '1–2 porciones', key: 'gras' },
         ],
         options: CENA_OPTIONS
       },
@@ -529,6 +602,7 @@ const days = {
 let currentDay = 'normal';
 let currentSub = 'am';
 let openCards = new Set(['des','alm']);
+let openPortions = new Set();
 
 function setDay(d) {
   currentDay = d;
@@ -541,11 +615,41 @@ function toggleCard(id) {
   if (openCards.has(id)) openCards.delete(id); else openCards.add(id);
   render();
 }
+function togglePortion(id) {
+  if (openPortions.has(id)) openPortions.delete(id); else openPortions.add(id);
+  render();
+}
 function tC(t) {
   return {carb:'tag-carb',prot:'tag-prot',gras:'tag-gras',lact:'tag-lact',frut:'tag-frut',veg:'tag-veg'}[t]||'';
 }
 function tL(t) {
   return {carb:'Carbohidratos',prot:'Proteínas',gras:'Grasas/ARL',lact:'Lácteo proteico',frut:'Frutas',veg:'Vegetales'}[t]||t;
+}
+function renderPortions(mealId, portions) {
+  if (!portions || !portions.length) return '';
+  const boxesHtml = portions.map((p,i) => {
+    const pid = mealId + '-p' + i;
+    const open = openPortions.has(pid);
+    const hasKey = !!p.key;
+    return `<div class="portion-item${open?' expanded':''}" ${hasKey?`onclick="togglePortion('${pid}')"`:''}>
+      <div class="portion-name-row">
+        <span class="portion-name">${p.name}</span>
+        ${hasKey?`<i class="ti ti-chevron-down portion-chevron${open?' open':''}"></i>`:''}
+      </div>
+      <div class="portion-val">${p.val}</div>
+    </div>`;
+  }).join('');
+
+  const openPanelsHtml = portions.map((p,i) => {
+    const pid = mealId + '-p' + i;
+    const open = openPortions.has(pid);
+    if (!open || !p.key) return '';
+    return equivPanel(p.key);
+  }).join('');
+
+  return `<div class="section-label">Porciones <span style="font-weight:400;text-transform:none;letter-spacing:0;">(toca para ver equivalencias)</span></div>
+  <div class="portions-grid">${boxesHtml}</div>
+  ${openPanelsHtml ? `<div class="equiv-panels">${openPanelsHtml}</div>` : ''}`;
 }
 function renderMeal(m) {
   if (m.isOmit) return `<div class="omit-card"><i class="ti ti-circle-off"></i><span><strong>Colación AM</strong> — Omitir en día de running largo</span></div>`;
@@ -564,7 +668,7 @@ function renderMeal(m) {
     </div>
     ${open&&hasBody?`<div class="meal-body">
       ${m.alert?`<div class="alert-box"><i class="ti ti-alert-circle" style="flex-shrink:0;margin-top:1px"></i><span>${m.alert.replace(/\n/g,'<br>')}</span></div>`:''}
-      ${m.portions&&m.portions.length?`<div class="section-label">Porciones</div><div class="portions-grid">${m.portions.map(p=>`<div class="portion-item"><div class="portion-name">${p.name}</div><div class="portion-val">${p.val}</div></div>`).join('')}</div>`:''}
+      ${renderPortions(m.id, m.portions)}
       ${m.isSupp&&m.supps?`<div class="section-label">Detalle</div><div class="supp-grid">${m.supps.map(s=>`<div class="supp-item"><div class="supp-name">${s.name}</div><div class="supp-dose">${s.dose}</div></div>`).join('')}</div>`:''}
       ${m.note?`<div class="note-box">${m.note}</div>`:''}
       ${m.options&&m.options.length?`<div class="section-label">Tus opciones</div><div class="options-list">${m.options.map((o,i)=>`<div class="option-item"><div class="option-num">${i+1}</div><div><div class="option-text">${o.text}</div>${o.detail?`<div class="option-detail">${o.detail}</div>`:''}</div></div>`).join('')}</div>`:''}
