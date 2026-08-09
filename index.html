@@ -7,74 +7,37 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
     :root {
-      --bg: #ffffff;
-      --bg-secondary: #f5f5f4;
-      --bg-tertiary: #f0efec;
-      --bg-info: #e6f1fb;
-      --bg-warning: #faeeda;
-      --text-primary: #1c1c1a;
-      --text-secondary: #6b6b67;
-      --text-info: #185fa5;
-      --text-warning: #854f0b;
-      --border: rgba(28,28,26,0.12);
-      --border-secondary: rgba(28,28,26,0.25);
-      --border-info: rgba(24,95,165,0.35);
-      --border-warning: rgba(133,79,11,0.35);
-      --radius-md: 8px;
-      --radius-lg: 12px;
+      --bg: #ffffff; --bg-secondary: #f5f5f4; --bg-tertiary: #f0efec;
+      --bg-info: #e6f1fb; --bg-warning: #faeeda;
+      --text-primary: #1c1c1a; --text-secondary: #6b6b67;
+      --text-info: #185fa5; --text-warning: #854f0b;
+      --border: rgba(28,28,26,0.12); --border-secondary: rgba(28,28,26,0.25);
+      --border-info: rgba(24,95,165,0.35); --border-warning: rgba(133,79,11,0.35);
+      --radius-md: 8px; --radius-lg: 12px;
       --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     }
-
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #1c1c1a;
-        --bg-secondary: #2a2a28;
-        --bg-tertiary: #232321;
-        --bg-info: #0c2540;
-        --bg-warning: #2d1f06;
-        --text-primary: #f0efec;
-        --text-secondary: #9a9994;
-        --text-info: #85b7eb;
-        --text-warning: #fac775;
-        --border: rgba(240,239,236,0.12);
-        --border-secondary: rgba(240,239,236,0.25);
-        --border-info: rgba(133,183,235,0.3);
-        --border-warning: rgba(250,199,117,0.3);
+        --bg: #1c1c1a; --bg-secondary: #2a2a28; --bg-tertiary: #232321;
+        --bg-info: #0c2540; --bg-warning: #2d1f06;
+        --text-primary: #f0efec; --text-secondary: #9a9994;
+        --text-info: #85b7eb; --text-warning: #fac775;
+        --border: rgba(240,239,236,0.12); --border-secondary: rgba(240,239,236,0.25);
+        --border-info: rgba(133,183,235,0.3); --border-warning: rgba(250,199,117,0.3);
       }
     }
-
-    body {
-      font-family: var(--font);
-      background: var(--bg-tertiary);
-      color: var(--text-primary);
-      min-height: 100vh;
-      padding: 1.5rem 1rem 3rem;
-    }
-
+    body { font-family: var(--font); background: var(--bg-tertiary); color: var(--text-primary); min-height: 100vh; padding: 1.5rem 1rem 3rem; }
     .container { max-width: 680px; margin: 0 auto; }
-
     .header { margin-bottom: 1.5rem; }
     .header h1 { font-size: 22px; font-weight: 500; color: var(--text-primary); margin-bottom: 4px; }
     .header p { font-size: 13px; color: var(--text-secondary); }
-
     .day-selector { display: flex; gap: 8px; margin-bottom: 1.5rem; flex-wrap: wrap; }
-    .day-btn {
-      padding: 8px 14px; border-radius: var(--radius-md);
-      border: 0.5px solid var(--border-secondary);
-      background: var(--bg); color: var(--text-secondary);
-      font-size: 13px; cursor: pointer; transition: all 0.15s;
-      display: flex; align-items: center; gap: 6px;
-      font-family: var(--font);
-    }
+    .day-btn { padding: 8px 14px; border-radius: var(--radius-md); border: 0.5px solid var(--border-secondary); background: var(--bg); color: var(--text-secondary); font-size: 13px; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; gap: 6px; font-family: var(--font); }
     .day-btn:hover { background: var(--bg-secondary); color: var(--text-primary); }
     .day-btn.active { background: var(--bg-info); color: var(--text-info); border-color: transparent; font-weight: 500; }
-
     .sub-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
-
     .meals-grid { display: flex; flex-direction: column; gap: 10px; }
-
     .meal-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
     .meal-header { padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
     .meal-header-left { display: flex; align-items: center; gap: 10px; }
@@ -91,10 +54,8 @@
     .tag-veg  { background: #e1f5ee; color: #0f6e56; }
     .chevron { color: var(--text-secondary); font-size: 16px; transition: transform 0.2s; }
     .chevron.open { transform: rotate(180deg); }
-
     .meal-body { padding: 0 16px 16px; border-top: 0.5px solid var(--border); }
     .section-label { font-size: 11px; font-weight: 500; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin: 12px 0 6px; }
-
     .portions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px; }
     .portion-item { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 8px 10px; cursor: pointer; transition: background 0.1s; }
     .portion-item:hover { background: var(--bg-tertiary); }
@@ -106,7 +67,6 @@
     .portion-item.expanded .portion-val { color: var(--text-info); }
     .portion-chevron { font-size: 13px; color: var(--text-secondary); transition: transform 0.2s; flex-shrink: 0; }
     .portion-chevron.open { transform: rotate(180deg); }
-
     .equiv-panels { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
     .equiv-panel { background: var(--bg); border: 0.5px solid var(--border-info); border-radius: var(--radius-md); padding: 10px 12px; width: 100%; }
     .equiv-title { font-size: 11px; font-weight: 500; color: var(--text-info); text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 8px; }
@@ -115,48 +75,20 @@
     .equiv-row:nth-last-child(-n+2) { border-bottom: none; }
     .equiv-food { display: block; color: var(--text-primary); font-size: 12px; line-height: 1.4; }
     .equiv-amt { display: block; color: var(--text-secondary); font-size: 11px; margin-top: 2px; }
-
     .options-list { display: flex; flex-direction: column; gap: 6px; }
     .option-item { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 10px 12px; display: flex; gap: 10px; align-items: flex-start; }
     .option-num { font-size: 11px; font-weight: 500; color: var(--text-secondary); min-width: 18px; padding-top: 2px; }
     .option-text { font-size: 13px; color: var(--text-primary); line-height: 1.5; }
     .option-detail { font-size: 12px; color: var(--text-secondary); margin-top: 3px; line-height: 1.4; }
-
-    .alert-box {
-      background: var(--bg-warning); border: 0.5px solid var(--border-warning);
-      border-radius: var(--radius-md); padding: 10px 12px;
-      font-size: 13px; color: var(--text-warning);
-      margin-top: 12px; line-height: 1.5; display: flex; gap: 8px;
-    }
-    .note-box {
-      background: var(--bg-secondary);
-      border-left: 3px solid var(--border-info);
-      border-radius: 0 var(--radius-md) var(--radius-md) 0;
-      padding: 10px 12px; font-size: 13px; color: var(--text-secondary);
-      margin-top: 10px; line-height: 1.5;
-    }
+    .alert-box { background: var(--bg-warning); border: 0.5px solid var(--border-warning); border-radius: var(--radius-md); padding: 10px 12px; font-size: 13px; color: var(--text-warning); margin-top: 12px; line-height: 1.5; display: flex; gap: 8px; }
+    .note-box { background: var(--bg-secondary); border-left: 3px solid var(--border-info); border-radius: 0 var(--radius-md) var(--radius-md) 0; padding: 10px 12px; font-size: 13px; color: var(--text-secondary); margin-top: 10px; line-height: 1.5; }
     .supp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
     .supp-item { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 10px 12px; }
     .supp-name { font-size: 12px; font-weight: 500; color: var(--text-primary); }
     .supp-dose { font-size: 12px; color: var(--text-secondary); margin-top: 3px; line-height: 1.4; }
-
-    .special-banner {
-      background: var(--bg-info); border-radius: var(--radius-md);
-      padding: 12px 16px; margin-bottom: 10px;
-      font-size: 13px; color: var(--text-info); line-height: 1.6;
-      display: flex; gap: 8px; align-items: flex-start;
-    }
-    .omit-card {
-      background: var(--bg-secondary); border: 0.5px dashed var(--border-secondary);
-      border-radius: var(--radius-lg); padding: 12px 16px;
-      display: flex; align-items: center; gap: 10px;
-      color: var(--text-secondary); font-size: 13px;
-    }
-    .footer-note {
-      margin-top: 16px; padding: 12px 16px;
-      background: var(--bg-secondary); border-radius: var(--radius-md);
-      font-size: 12px; color: var(--text-secondary); line-height: 1.6;
-    }
+    .special-banner { background: var(--bg-info); border-radius: var(--radius-md); padding: 12px 16px; margin-bottom: 10px; font-size: 13px; color: var(--text-info); line-height: 1.6; display: flex; gap: 8px; align-items: flex-start; }
+    .omit-card { background: var(--bg-secondary); border: 0.5px dashed var(--border-secondary); border-radius: var(--radius-lg); padding: 12px 16px; display: flex; align-items: center; gap: 10px; color: var(--text-secondary); font-size: 13px; }
+    .footer-note { margin-top: 16px; padding: 12px 16px; background: var(--bg-secondary); border-radius: var(--radius-md); font-size: 12px; color: var(--text-secondary); line-height: 1.6; }
     .footer-note strong { color: var(--text-primary); font-weight: 500; }
   </style>
 </head>
@@ -167,19 +99,12 @@
     <p>Maratón Octubre 2026 · Nutricionista Cecilia Ewertz</p>
   </div>
   <div class="day-selector">
-    <button class="day-btn active" onclick="setDay('normal')" id="btn-normal">
-      <i class="ti ti-calendar"></i> Día normal / Pilates
-    </button>
-    <button class="day-btn" onclick="setDay('running-corto')" id="btn-running-corto">
-      <i class="ti ti-run"></i> Running corto
-    </button>
-    <button class="day-btn" onclick="setDay('running-largo')" id="btn-running-largo">
-      <i class="ti ti-trophy"></i> Running largo (&gt;12 km)
-    </button>
+    <button class="day-btn active" onclick="setDay('normal')" id="btn-normal"><i class="ti ti-calendar"></i> Día normal / Pilates</button>
+    <button class="day-btn" onclick="setDay('running-corto')" id="btn-running-corto"><i class="ti ti-run"></i> Running corto</button>
+    <button class="day-btn" onclick="setDay('running-largo')" id="btn-running-largo"><i class="ti ti-trophy"></i> Running largo (&gt;12 km)</button>
   </div>
   <div id="meals-container"></div>
 </div>
-
 <script>
 const EQUIV = {
   carb: { title: 'Carbohidratos — 1 porción equivale a:', items: [
@@ -223,7 +148,7 @@ const EQUIV = {
     ['Durazno','1 unid (120g)'],['Pouch de fruta (compota)','1 unid (90g)'],
     ['Piña','3/4 taza (120g)'],['Melón/Sandía','1 taza (200g)'],
   ]},
-  veg: { title: 'Vegetales — 1 porción equivale a (~15g carbohidrato):', items: [
+  veg: { title: 'Vegetales — 1 porción equivale a:', items: [
     ['Brócoli cocido / Coliflor','1 taza (100g)'],['Zanahoria cruda','1 taza (50g)'],
     ['Tomate','1 unid reg (120g)'],['Champiñón','1 taza (100g)'],['Pimentón','1/2 taza (60g)'],
     ['Cebolla','1 taza (70g)'],['Betarraga/Berenjena','1/2 taza (100g)'],
@@ -235,7 +160,7 @@ const EQUIV = {
 function equivPanel(key) {
   const e = EQUIV[key];
   if (!e) return '';
-  return `<div class="equiv-panel"><div class="equiv-title">${e.title}</div><div class="equiv-list">${e.items.map(([f,a]) => `<div class="equiv-row"><span class="equiv-food">${f}</span><span class="equiv-amt">${a}</span></div>`).join('')}</div></div>`;
+  return `<div class="equiv-panel"><div class="equiv-title">${e.title}</div><div class="equiv-list">${e.items.map(([f,a])=>`<div class="equiv-row"><span class="equiv-food">${f}</span><span class="equiv-amt">${a}</span></div>`).join('')}</div></div>`;
 }
 
 const DESAYUNO_OPTIONS = [
@@ -255,13 +180,14 @@ const DESAYUNO_POST_OPTIONS = [
   { text: '2 reb pan molde integral + 2 huevos revueltos + espinaca/champiñón + aceite oliva', detail: '' },
 ];
 
+// ALMUERZO: proteína actualizada a 3 porciones (mínimo y máximo)
 const ALMUERZO_OPTIONS = [
-  { text: '¾ taza arroz integral o quínoa + 1,5 palma pollo cocido (150g) + ensalada variada + aceite oliva', detail: '150g pollo = 3 porciones proteína (1/2 palma=50g=1 porción). Cubre el máximo del rango.' },
+  { text: '¾ taza arroz integral o quínoa + 1,5 palma pollo cocido (150g) + ensalada variada + aceite oliva', detail: '150g pollo = 3 porciones proteína exactas (1/2 palma=50g=1 porción).' },
   { text: '¾ taza arroz integral + 1 lata atún al agua (120g) + 1 huevo + verduras salteadas', detail: '1 lata atún = 2 porciones + 1 huevo = 1 porción → 3 porciones totales.' },
-  { text: '¾ taza quínoa + 1 lata jurel al agua + 1 huevo duro + verduras salteadas + aceite oliva', detail: 'Igual lógica que el atún: 1 lata jurel (2 porc) + 1 huevo (1 porc) = 3 porciones. Cuenta para las 2v/sem de pescado.' },
+  { text: '¾ taza quínoa + 1 lata jurel al agua + 1 huevo duro + verduras salteadas + aceite oliva', detail: '1 lata jurel (2 porc) + 1 huevo (1 porc) = 3 porciones. Cuenta para las 2v/sem de pescado.' },
   { text: '2 tortillas rapiditas + 6 cdas carne molida magra (135g) + verduras + ¼ palta', detail: '6 cdas (135g) = 3 porciones proteína (2 cdas=45g=1 porción).' },
   { text: '1 papa mediana o ¾ taza camote + 1,5 palma pollo cocido (150g) + ensalada + ¼ palta', detail: '150g pollo = 3 porciones. Carbohidrato diferente al arroz.' },
-  { text: '2 tortillas rapiditas + 1 palma + 1/2 palma pollo desmenuzado (150g) + tomate + lechuga + ¼ palta', detail: '150g pollo desmenuzado = 3 porciones. Formato wrap con pollo del meal prep.' },
+  { text: '2 tortillas rapiditas + 1,5 palma pollo desmenuzado (150g) + tomate + lechuga + ¼ palta', detail: '150g pollo desmenuzado = 3 porciones. Formato wrap con pollo del meal prep.' },
 ];
 
 const ALMUERZO_SHORT = [
@@ -325,7 +251,7 @@ const days = {
         tags: ['carb','prot','veg','gras'],
         portions: [
           { name: 'Carbohidratos', val: '1 porción', key: 'carb' },
-          { name: 'Proteínas', val: '2,5–3 porciones', key: 'prot' },
+          { name: 'Proteínas', val: '3 porciones', key: 'prot' },
           { name: 'Vegetales', val: '2 porciones', key: 'veg' },
           { name: 'Grasas / ARL', val: '1–2 porciones', key: 'gras' },
         ],
@@ -404,7 +330,7 @@ const days = {
           tags: ['carb','prot','veg','gras'],
           portions: [
             { name: 'Carbohidratos', val: '1 porción', key: 'carb' },
-            { name: 'Proteínas', val: '2,5–3 porciones', key: 'prot' },
+            { name: 'Proteínas', val: '3 porciones', key: 'prot' },
             { name: 'Vegetales', val: '2 porciones', key: 'veg' },
             { name: 'Grasas / ARL', val: '1–2 porciones', key: 'gras' },
           ],
@@ -459,7 +385,7 @@ const days = {
           tags: ['carb','prot','veg','gras'],
           portions: [
             { name: 'Carbohidratos', val: '1 porción', key: 'carb' },
-            { name: 'Proteínas', val: '2,5–3 porciones', key: 'prot' },
+            { name: 'Proteínas', val: '3 porciones', key: 'prot' },
             { name: 'Vegetales', val: '2 porciones', key: 'veg' },
             { name: 'Grasas / ARL', val: '1–2 porciones', key: 'gras' },
           ],
@@ -507,20 +433,20 @@ const days = {
     banner: '1v/semana — distancias >12 km. Estructura especial: pre-entrenamiento liviano, geles + electrolitos durante, desayuno como recuperación post.',
     meals: [
       {
-        id: 'rl-cena-ant', icon: '🌙', title: 'Cena del día anterior', time: 'Noche previa (especialmente si >15 km)',
+        id: 'rl-cena-ant', icon: '🌙', title: 'Cena del día anterior', time: 'Noche previa',
         tags: ['carb','prot','veg','frut'],
         portions: [
           { name: 'Carbohidratos', val: '1 porción', key: 'carb' },
           { name: 'Proteínas', val: '2 porciones', key: 'prot' },
           { name: 'Vegetales', val: '>1 porción', key: 'veg' },
-          { name: 'Frutas', val: '+1 porción extra (si >15 km)', key: 'frut' },
+          { name: 'Frutas / carbo extra', val: 'Ver indicaciones según distancia', key: 'frut' },
         ],
-        note: 'Agregar 1 fruta de postre si el largo es >15 km, para comenzar a cargar glucógeno la noche previa.',
+        alert: 'Si corres >15 km: incorporar 1 fruta O 0,5 porción de carbo extra en la cena.\nSi corres >24 km: incorporar 1 fruta + 0,5 porción de carbo extra en la cena.',
         options: [
-          { text: '¾ taza arroz integral + 100g pollo (2 porc proteína) + verduras + 1 plátano de postre', detail: '' },
-          { text: '¾ taza quínoa + 1 lata jurel al agua (2 porc) + verduras salteadas + 1 plátano de postre', detail: 'El jurel suma para las 2v/sem de pescado recomendadas.' },
-          { text: '¾ taza pastas integrales + 4 cdas carne molida magra (90g, 2 porc) + verduras + 1 plátano', detail: '' },
-          { text: '2 tortillas rapiditas + 100g pollo desmenuzado (2 porc) + verduras + ¼ palta + 1 plátano', detail: '' },
+          { text: '¾ taza arroz integral + 100g pollo (2 porc) + verduras + 1 plátano de postre', detail: '>15 km: suma el plátano. >24 km: suma el plátano + 2 reb pan molde o 1 papa pequeña extra.' },
+          { text: '¾ taza quínoa + 1 lata jurel al agua (2 porc) + verduras salteadas + 1 plátano', detail: '>15 km: suma el plátano. >24 km: suma el plátano + 0,5 porción carbo extra.' },
+          { text: '¾ taza pastas integrales + 4 cdas carne molida magra (90g, 2 porc) + verduras + 1 plátano', detail: '>15 km: suma el plátano. >24 km: suma el plátano + 0,5 porción carbo extra.' },
+          { text: '2 tortillas rapiditas + 100g pollo desmenuzado (2 porc) + verduras + ¼ palta + 1 plátano', detail: '>15 km: suma el plátano. >24 km: suma el plátano + 0,5 porción carbo extra.' },
         ]
       },
       {
@@ -530,21 +456,24 @@ const days = {
           { name: 'Lácteo proteico', val: '1 porción', key: 'lact' },
           { name: 'Frutas', val: '2 porciones (1 plátano grande)', key: 'frut' },
           { name: 'Grasas / ARL', val: '1 porción', key: 'gras' },
-          { name: 'Carbo extra (>20 km)', val: '+ 0,5 porción fácil digestión', key: 'carb' },
+          { name: 'Carbo extra (>20 km)', val: '0,5 porc · Si >25 km: 1 porción completa', key: 'carb' },
         ],
-        alert: 'Si el largo es >20 km: agregar 0,5 porción carbo de fácil digestión (1 reb pan molde blanco, 2 galletas de arroz, o ½ diente marraqueta).',
+        alert: 'Si el largo es >20 km: agregar 0,5 porción carbo de fácil digestión (1 reb pan molde blanco, 2 galletas de arroz, o ½ diente marraqueta).\nSi el largo es >25 km: agregar 1 porción completa de carbo (2 reb pan molde blanco, 4 galletas de arroz, o 1 diente marraqueta).',
         options: [
           { text: '1 yogurt Loncoleche proteico + 1 plátano grande + 1 cdta mant maní (8g)', detail: 'La opción más recomendada. Plátano grande = 2 porciones fruta.' },
           { text: '1 yogurt Loncoleche proteico + 2 compotas de fruta (pouch) + 1 cdta mant maní (8g)', detail: 'Si no tienes plátano. 2 compotas = 2 porciones fruta.' },
           { text: '200ml leche proteica + 1 plátano grande + 1 cdta mant maní', detail: 'Versión más líquida, ideal si el estómago está sensible al madrugar.' },
-          { text: '(>20 km) 1 reb pan blanco + 1 cdta mant maní + 1 plátano + 1 yogurt Loncoleche proteico', detail: '' },
-          { text: '1 yogurt Loncoleche proteico + 1 plátano + 2 cdas avena + 1 cdta frutos secos', detail: '' },
+          { text: '(>20 km) + 1 reb pan blanco o 2 galletas de arroz al pre anterior', detail: 'Sumar 0,5 porción carbo de fácil digestión a cualquiera de las opciones anteriores.' },
+          { text: '(>25 km) + 2 reb pan blanco o 4 galletas de arroz al pre anterior', detail: 'Sumar 1 porción completa de carbo de fácil digestión.' },
         ]
       },
       {
-        id: 'rl-hidrat', icon: '🚰', title: 'Hidratación pre-entrenamiento', time: '45 min antes',
+        id: 'rl-hidrat-pre', icon: '🚰', title: 'Hidratación + electrolitos pre-entrenamiento', time: '1–2 hrs antes (si >20 km)',
         tags: [], portions: [], isSupp: true,
-        supps: [{ name: 'Agua', dose: '350 ml en los 45 min previos' }]
+        supps: [
+          { name: 'Agua', dose: '350 ml en los 45 min previos al entrenamiento' },
+          { name: 'Electrolitos Extra Life (si >20 km)', dose: '½ sobre en ~300–400ml agua, 1–2 hrs antes de salir' },
+        ]
       },
       {
         id: 'rl-durante', icon: '🏃', title: 'DURANTE el largo', time: 'En carrera',
@@ -566,13 +495,25 @@ const days = {
         alert: 'Prioritario para recuperación muscular. Consumir dentro de los 60 min posteriores al largo.',
         options: DESAYUNO_POST_OPTIONS
       },
-      { id: 'rl-omitir', icon: '⏭️', title: 'Colación AM — OMITIR', time: '10:30', tags: [], portions: [], isOmit: true },
+      {
+        id: 'rl-col-am', icon: '🥛', title: 'Colación AM — solo lácteo proteico', time: '~10:30',
+        tags: ['lact'],
+        portions: [
+          { name: 'Lácteo proteico', val: '1 porción', key: 'lact' },
+        ],
+        alert: 'En día de running largo solo se consume 1 lácteo proteico en la colación AM. Sin fruta ni grasa.',
+        options: [
+          { text: '1 yogurt Loncoleche proteico solo', detail: '' },
+          { text: '200ml leche proteica Loncoleche sola', detail: '' },
+          { text: '1 flan proteico Nestlé solo', detail: '' },
+        ]
+      },
       {
         id: 'rl-alm', icon: '🍽️', title: 'Almuerzo', time: '13:30',
         tags: ['carb','prot','veg','gras'],
         portions: [
           { name: 'Carbohidratos', val: '1 porción', key: 'carb' },
-          { name: 'Proteínas', val: '2,5–3 porciones', key: 'prot' },
+          { name: 'Proteínas', val: '3 porciones', key: 'prot' },
           { name: 'Vegetales', val: '2 porciones', key: 'veg' },
           { name: 'Grasas / ARL', val: '1–2 porciones', key: 'gras' },
         ],
@@ -619,19 +560,16 @@ function togglePortion(id) {
   if (openPortions.has(id)) openPortions.delete(id); else openPortions.add(id);
   render();
 }
-function tC(t) {
-  return {carb:'tag-carb',prot:'tag-prot',gras:'tag-gras',lact:'tag-lact',frut:'tag-frut',veg:'tag-veg'}[t]||'';
-}
-function tL(t) {
-  return {carb:'Carbohidratos',prot:'Proteínas',gras:'Grasas/ARL',lact:'Lácteo proteico',frut:'Frutas',veg:'Vegetales'}[t]||t;
-}
+function tC(t) { return {carb:'tag-carb',prot:'tag-prot',gras:'tag-gras',lact:'tag-lact',frut:'tag-frut',veg:'tag-veg'}[t]||''; }
+function tL(t) { return {carb:'Carbohidratos',prot:'Proteínas',gras:'Grasas/ARL',lact:'Lácteo proteico',frut:'Frutas',veg:'Vegetales'}[t]||t; }
+
 function renderPortions(mealId, portions) {
   if (!portions || !portions.length) return '';
   const boxesHtml = portions.map((p,i) => {
-    const pid = mealId + '-p' + i;
+    const pid = mealId+'-p'+i;
     const open = openPortions.has(pid);
     const hasKey = !!p.key;
-    return `<div class="portion-item${open?' expanded':''}" ${hasKey?`onclick="togglePortion('${pid}')"`:''}>
+    return `<div class="portion-item${open?' expanded':''}" ${hasKey?`onclick="togglePortion('${pid}')"`:''}> 
       <div class="portion-name-row">
         <span class="portion-name">${p.name}</span>
         ${hasKey?`<i class="ti ti-chevron-down portion-chevron${open?' open':''}"></i>`:''}
@@ -639,18 +577,16 @@ function renderPortions(mealId, portions) {
       <div class="portion-val">${p.val}</div>
     </div>`;
   }).join('');
-
   const openPanelsHtml = portions.map((p,i) => {
-    const pid = mealId + '-p' + i;
-    const open = openPortions.has(pid);
-    if (!open || !p.key) return '';
+    const pid = mealId+'-p'+i;
+    if (!openPortions.has(pid) || !p.key) return '';
     return equivPanel(p.key);
   }).join('');
-
   return `<div class="section-label">Porciones <span style="font-weight:400;text-transform:none;letter-spacing:0;">(toca para ver equivalencias)</span></div>
   <div class="portions-grid">${boxesHtml}</div>
-  ${openPanelsHtml ? `<div class="equiv-panels">${openPanelsHtml}</div>` : ''}`;
+  ${openPanelsHtml?`<div class="equiv-panels">${openPanelsHtml}</div>`:''}`;
 }
+
 function renderMeal(m) {
   if (m.isOmit) return `<div class="omit-card"><i class="ti ti-circle-off"></i><span><strong>Colación AM</strong> — Omitir en día de running largo</span></div>`;
   const open = openCards.has(m.id);
@@ -675,6 +611,7 @@ function renderMeal(m) {
     </div>`:''}
   </div>`;
 }
+
 function render() {
   const c = document.getElementById('meals-container');
   const day = days[currentDay];
@@ -689,7 +626,7 @@ function render() {
   } else {
     html += `<div class="meals-grid">${day.meals.map(renderMeal).join('')}</div>`;
   }
-  html += `<div class="footer-note"><strong>Recuerda siempre:</strong><br>· Hidratación mínima 2L/día (200ml cada 2 hrs) · Creatina 5g diarios · Mínimo 2 huevos/día · Pescado 2v/semana · Sueño ~7hrs</div>`;
+  html += `<div class="footer-note"><strong>Recuerda siempre:</strong><br>· Hidratación mínima 2L/día (200ml cada 2 hrs) · Creatina 5g diarios · Huevos: mínimo 2/día, máximo 4/día · Pescado 2v/semana · Sueño ~7hrs</div>`;
   c.innerHTML = html;
 }
 render();
